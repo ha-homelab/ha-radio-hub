@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   scope:
-    uses: victron-venus/venus-os-ci-toolkit/.github/workflows/change-scope.yml@2477ebb85d0eaa3af219563aeee8ad8b68fa73fa # main
+    uses: victron-venus/venus-os-ci-toolkit/.github/workflows/change-scope.yml@b704ed7082c819058a233b48256c24a0b810d1bf # main
     with:
       force-full: false
   baseline:
