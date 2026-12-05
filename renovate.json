@@ -40,6 +40,24 @@
       "allowedVersions": "==2026.10.2"
     },
     {
+      "description": [
+        "Hold reportlab at 5.1.0: 5.1.1+ requires pillow>=13, but ESPHome",
+        "2026.10.2 hard-pins pillow==12.3.0 and all firmware/mechanical",
+        "requirement files resolve in one pip invocation. This clears",
+        "together with the ESPHome re-base of the GPL remote_receiver patch."
+      ],
+      "matchManagers": [
+        "pip_requirements"
+      ],
+      "matchFileNames": [
+        "/^mechanical/diy/requirements\\.txt$/"
+      ],
+      "matchPackageNames": [
+        "reportlab"
+      ],
+      "allowedVersions": "==5.1.0"
+    },
+    {
       "matchManagers": [
         "pip_requirements"
       ],
