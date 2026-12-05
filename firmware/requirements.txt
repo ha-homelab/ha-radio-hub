@@ -1,1 +1,5 @@
-esphome==2026.11.2
+# 2026.11 re-bases the GPL, hash-pinned remote_receiver lifecycle patch
+# (firmware/components/remote_receiver/PROVENANCE.md): upstream renamed the
+# RMT channel API via request_rmt_channel/register_rmt_channel and reworked
+# binary_sensor imports. Review and re-qualify that patch before upgrading.
+esphome==2026.10.2
