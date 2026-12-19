@@ -2,7 +2,7 @@ name: ha-radio-hub
 services:
   otbr:
     # OCI metadata verified on 2026-12-05; source 83f43f296a8bbc2c4aad8d67aed7ba14427a522b.
-    image: openthread/border-router@sha256:d8a710e3050b3bf6e7ef119300a685377e7a5f6659eaf0578e8c8aca4f4da8a2
+    image: openthread/border-router@sha256:46a12c45e88bf326e984e6e59d8fe1895e354ef534771689ae2670078544463f
     network_mode: host
     restart: unless-stopped
     cap_add:
