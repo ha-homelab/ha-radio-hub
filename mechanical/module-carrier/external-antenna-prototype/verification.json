@@ -10,7 +10,7 @@
   "test_source_sha256": "8c1e4898662dfdb42bf9eca1a33fece733c5348dbe8704ee8d6b180b24280421",
   "parameters_sha256": "a6cab9bad3dd5e0204fe5630535224b98abb1ed543c8f857b85c100a32b095c1",
   "portable_checker_sha256": "5395628e909d3daca4e68ea00ab9bf5f16ee506fdd00176831864f4de2ac0c10",
-  "dependency_pins_sha256": "bca0dae8c6c098486fa91b63772c114875fc209eb1e2fda0e4a8465038acfbf4",
+  "dependency_pins_sha256": "5b2262245bb8919a957d46a0a7162c0fd64cecb97fbeeb63ecdc9040298a0271",
   "outer_dimensions_mm": [
     190.0,
     160,
