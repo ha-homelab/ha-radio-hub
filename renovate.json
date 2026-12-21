@@ -60,11 +60,15 @@
     {
       "description": [
         "Hold pypdf at 7.2.0: mechanical/diy prints record the digest of this file in",
-        "outputs/manifest.json (requirements_sha256), and advancing it needs a KiCad",
-        "10.0.6 render of the print package, which only the PCB validation lane can",
-        "run. Bumping the pin alone reds that lane with 'Print dependencies changed;",
-        "regenerate outputs' and no bot branch can re-render. Re-qualify with",
-        "mechanical/diy/build.py and advance the pin in the same commit."
+        "mechanical/diy/outputs/manifest.json (requirements_sha256), and advancing it",
+        "needs a KiCad 10.0.6 render of the print package, which no bot branch can",
+        "produce. Bumping the pin alone reds the Modular prototype lane with 'Print",
+        "dependencies changed; regenerate outputs'.",
+        "Expiry: the next manual render. The commit that runs",
+        "mechanical/diy/build.py on KiCad 10.0.6 refreshes",
+        "mechanical/diy/outputs/manifest.json and raises this allowedVersions in the",
+        "same change; until then the hold is this file's rule and the record of it is",
+        "that manifest."
       ],
       "matchManagers": [
         "pip_requirements"
