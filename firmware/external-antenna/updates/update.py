@@ -76,9 +76,13 @@ def checked_image(kind, image, report):
 
 
 def check_versions(kind):
-    packages = {"aioesphomeapi": "46.33.0", "esptool": "5.7.0"} if kind == "c6" else {
-        "universal-silabs-flasher": "1.3.0", "bellows": "1.3.0", "zigpy": "2.5.2"}
-    for name, expected in packages.items():
+    pins = dict(line.split("==", 1) for line in
+                (HERE / "requirements.txt").read_text().splitlines()
+                if line and not line.startswith("#"))
+    packages = ("aioesphomeapi", "esptool") if kind == "c6" else (
+        "universal-silabs-flasher", "bellows", "zigpy")
+    for name in packages:
+        expected = pins[name]
         if importlib.metadata.version(name) != expected:
             raise ValueError(f"Use updates/requirements.txt: expected {name}=={expected}")
 
