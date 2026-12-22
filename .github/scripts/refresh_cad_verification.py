@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -135,6 +136,40 @@ def validate_requirements(raw):
         raise RefreshError("The pull-request requirements file has no pinned dependencies")
 
 
+def same_metadata(actual, expected, path="metadata"):
+    """Compare metadata like the portable checker; ignore export-byte hashes."""
+    if isinstance(expected, dict):
+        if not isinstance(actual, dict):
+            return f"{path}: not an object"
+        ignored = {"generated_sha256", "sha256"}
+        left = {k: v for k, v in actual.items() if k not in ignored}
+        right = {k: v for k, v in expected.items() if k not in ignored}
+        if set(left) != set(right):
+            return f"{path}: keys differ"
+        for key in right:
+            problem = same_metadata(left[key], right[key], f"{path}.{key}")
+            if problem:
+                return problem
+        return None
+    if isinstance(expected, list):
+        if not isinstance(actual, list) or len(actual) != len(expected):
+            return f"{path}: list differs"
+        for index, item in enumerate(expected):
+            problem = same_metadata(actual[index], item, f"{path}[{index}]")
+            if problem:
+                return problem
+        return None
+    if isinstance(expected, float):
+        if not isinstance(actual, (int, float)) or not math.isclose(
+            actual, expected, rel_tol=1e-6, abs_tol=1e-4
+        ):
+            return f"{path}: number differs"
+        return None
+    if actual != expected:
+        return f"{path}: value differs"
+    return None
+
+
 def write_summary(message):
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if path:
@@ -233,23 +268,34 @@ def refresh(token, number, expected_head, expected_branch, dry_run):
         saved = {}
         for path in changed:
             generated = json.loads((ROOT / path).read_text(encoding="utf-8"))
-            committed = json.loads(git_show(head_sha, path).decode("utf-8"))
+            committed_text = git_show(head_sha, path).decode("utf-8")
+            committed = json.loads(committed_text)
             if generated.get("dependency_pins_sha256") != expected_pin:
                 raise RefreshError(f"{path}: generated dependency pin does not match the PR requirements")
             if committed.get("dependency_pins_sha256") == expected_pin:
-                raise RefreshError(f"{path}: listed as changed but the dependency pin already matches")
-            left = dict(generated)
-            right = dict(committed)
-            left.pop("dependency_pins_sha256", None)
-            right.pop("dependency_pins_sha256", None)
-            if left != right:
-                raise RefreshError(f"{path}: generation changed metadata outside dependency_pins_sha256")
-            saved[path] = (ROOT / path).read_bytes()
+                continue
+            left = {k: v for k, v in generated.items() if k != "dependency_pins_sha256"}
+            right = {k: v for k, v in committed.items() if k != "dependency_pins_sha256"}
+            problem = same_metadata(left, right)
+            if problem:
+                raise RefreshError(
+                    f"{path}: generation changed metadata outside dependency_pins_sha256 ({problem})"
+                )
+            old_pin = committed["dependency_pins_sha256"]
+            if not isinstance(old_pin, str) or committed_text.count(old_pin) != 1:
+                raise RefreshError(f"{path}: committed dependency pin is not unique")
+            patched = committed_text.replace(old_pin, expected_pin)
+            if json.loads(patched).get("dependency_pins_sha256") != expected_pin:
+                raise RefreshError(f"{path}: could not write the refreshed dependency pin")
+            saved[path] = patched.encode("utf-8")
+        if not saved:
+            run(["git", "checkout", "--", "."])
+            return skip(f"PR #{number} verification metadata is already current")
 
         run(["git", "checkout", "--", "."])
         if dry_run:
             return skip(
-                f"PR #{number}: dry-run refreshed {', '.join(changed)} to pin {expected_pin[:12]}…"
+                f"PR #{number}: dry-run refreshed {', '.join(saved)} to pin {expected_pin[:12]}…"
             )
 
         run(["git", "fetch", "--no-tags", "origin", f"refs/heads/{branch}"])
