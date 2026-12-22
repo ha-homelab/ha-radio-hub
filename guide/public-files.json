@@ -3,6 +3,7 @@
   "files": [
     ".gitattributes",
     ".github/dependency-review-config.yml",
+    ".github/scripts/refresh_cad_verification.py",
     ".github/workflow-tests/test_docs_scope.py",
     ".github/workflows/auto-approve.yml",
     ".github/workflows/auto-merge.yml",
@@ -10,6 +11,7 @@
     ".github/workflows/codeql.yml",
     ".github/workflows/coderabbit-review.yml",
     ".github/workflows/pages.yml",
+    ".github/workflows/refresh-cad-verification.yml",
     ".github/workflows/security.yml",
     ".github/workflows/thread-rcp.yml",
     ".gitignore",
