@@ -33,7 +33,18 @@ The suite also includes the eleven enclosure checks
 for native board alignment, printable meshes, antenna end-wall setback and
 spacing-frame/floor-fastener clearance. It also compiles the complete S3-Nano
 image and builds/verifies the matching
-H2 RX23/TX24 RCP. The MG24 job separately builds the board-specific XIAO NCP and
+H2 RX23/TX24 RCP. The `Refresh CAD verification pins` workflow runs from the trusted default
+branch after a failed `Prototype validation` run on a same-repository
+`renovate/*` pull request. It accepts only pull requests that update
+`mechanical/requirements.txt` and, optionally, the three MC1 `verification.json`
+files. It reads the pull-request requirements bytes, installs those exact pins
+in an isolated environment, runs the trusted build scripts from the default
+branch, and pushes only `dependency_pins_sha256` metadata changes as
+`californiantiramisu`. It never executes pull-request source. Any generated
+geometry, source, or other metadata change stops the refresh for manual review.
+
+
+The MG24 job separately builds the board-specific XIAO NCP and
 UART bootloader. The PCB job runs the MC1 native CAD tests, ERC and classified
 DRC in addition to the historical boards. Its 41 explicit opposing-face
 pad/body projections remain in the raw DRC report; additional or changed
@@ -98,7 +109,8 @@ and a CodeRabbit review are separate mechanisms.
 `BOT_PAT` is an encrypted repository Actions **secret**, never an Actions variable
 or Terraform value. Its account is the existing `californiantiramisu` reviewer,
 with repository write access managed by the infrastructure repository. The token
-is passed explicitly only to the shared metadata workflows; build and security
-jobs do not receive it. The optional `APPROVAL_PAT` secret is needed only when the
+is passed explicitly to the shared metadata workflows and the bounded CAD
+verification refresh, which never executes pull-request source; build and
+security jobs do not receive it. The optional `APPROVAL_PAT` secret is needed only when the
 primary bot cannot act as an independent reviewer. Privileged review workflows
 must never execute source from the pull request.

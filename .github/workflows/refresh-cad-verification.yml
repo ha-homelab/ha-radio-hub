@@ -1,0 +1,68 @@
+# Refresh mechanical/module-carrier/verification.json after a Renovate CAD
+# dependency pin update. Runs from the trusted default branch only: it reads
+# requirements.txt from the Renovate head, runs trusted build scripts from the
+# default branch, and pushes only dependency_pins_sha256 metadata changes.
+name: Refresh CAD verification pins
+
+on:
+  workflow_run:
+    workflows: ["Prototype validation"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pull-request-number:
+        description: Renovate pull request to refresh
+        required: true
+        type: string
+      dry-run:
+        description: Show the generated pin refresh without pushing
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: cad-verification-refresh-${{ github.event.workflow_run.head_branch || inputs.pull-request-number }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.conclusion == 'failure' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        startsWith(github.event.workflow_run.head_branch, 'renovate/')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Audit runner network access
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - name: Check out trusted default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Configure bot git authentication
+        env:
+          GH_TOKEN: ${{ secrets.BOT_PAT }}
+        run: gh auth setup-git
+      - name: Refresh verification pins for the Renovate head
+        env:
+          GH_TOKEN: ${{ secrets.BOT_PAT }}
+          PR_NUMBER: ${{ inputs.pull-request-number || github.event.workflow_run.pull_requests[0].number }}
+          EXPECTED_HEAD: ${{ github.event.workflow_run.head_sha }}
+          EXPECTED_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          DRY_RUN: ${{ inputs.dry-run && 'true' || 'false' }}
+        run: python3 .github/scripts/refresh_cad_verification.py
