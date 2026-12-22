@@ -1,10 +1,10 @@
 {
-  "checked_on": "2026-12-21",
+  "checked_on": "2026-12-22",
   "esphome": "2026.10.2",
-  "otbr_source": "84213ac2262e35eaa44ace3067815652dd81b9d3",
-  "otbr_image": "openthread/border-router@sha256:46a12c45e88bf326e984e6e59d8fe1895e354ef534771689ae2670078544463f",
-  "otbr_linux_arm64_manifest": "sha256:2308fd24d904974747b5d68eac084a3d866d123cfbbf1cbc57eb501e512b901f",
+  "otbr_source": "347f77fb53b13d77d52a9c410844cef2c3b458b8",
+  "otbr_image": "openthread/border-router@sha256:1b77ae42cf2ef0d89916c981705b03cb703919c128716076add73ab7bc887f3d",
+  "otbr_linux_arm64_manifest": "sha256:a71ddfbb901763657ff55803c65625e3b521a32ee1191e5c314d5115192e7e3c",
   "nrf52840_rcp_source": "1ff0a4905e436eb79605582f36b689063b1282ef",
   "ser2net_debian_package": "4.3.11-1",
-  "ser2net_base": "debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e"
+  "ser2net_base": "debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c"
 }
