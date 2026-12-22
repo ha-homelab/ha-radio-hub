@@ -216,14 +216,19 @@ def refresh(token, number, expected_head, expected_branch, dry_run):
         ).stdout.splitlines()
         if untracked:
             raise RefreshError("Generation created unexpected files: " + ", ".join(untracked))
-        changed = run(
+        generated_changes = run(
             ["git", "diff", "--name-only", head_sha, "--", "mechanical/module-carrier"]
         ).stdout.splitlines()
+        extra = [path for path in generated_changes if path not in VERIFICATIONS]
+        if extra:
+            # Preview images and other regenerated artifacts can differ between
+            # machines without changing the geometry hashes recorded in
+            # verification.json. Restore them and never commit them.
+            run(["git", "checkout", head_sha, "--", *extra])
+            print("Restored non-metadata generated files: " + ", ".join(extra))
+        changed = [path for path in generated_changes if path in VERIFICATIONS]
         if not changed:
             return skip(f"PR #{number} verification metadata is already current")
-        extra = [path for path in changed if path not in VERIFICATIONS]
-        if extra:
-            raise RefreshError("Generation changed files outside verification metadata: " + ", ".join(extra))
 
         saved = {}
         for path in changed:
